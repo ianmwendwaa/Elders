@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.Collections.emptyList
 
 data class ContributionData(
     val contributorsName: String,
@@ -14,11 +15,13 @@ data class MeetingDataEntry(
     val showDatePickerDialog: Boolean = false, // Visibility state of the date picker
     val datePicked: Long ?= null, // Date picked variable from the date picker dialog
     val minutesTitle: String = "", // Title of the minutes
-    val sliderValue: Float = 0.5f, // Contribution's slider value (initial value is 50)
-    val contributionsList: List<ContributionData> = emptyList(), // To populate the list of contributions
+    val sliderValue: Float = 50.0f, // Contribution's slider value (initial value is 50)
+    val contributionsList: MutableList<ContributionData> = emptyList(), // To populate the list of contributions
     val totalContributions: Int = 0, // Summation of the day's contribution
-    val selectedMember: String = "Select Member", // Default value of the member selected
-    val isDropDownMenuExpanded: Boolean = false
+    val selectedAttendee: String = "Select attendee",
+    val selectedMember: String = "Select Member", // Default value of the contributor selected
+    val selectMemberDropDownExpanded: Boolean = false,
+    val selectAttendeeDropDownExpanded: Boolean = false
 )
 
 class MeetingEntryViewModel: ViewModel() {
@@ -53,17 +56,23 @@ class MeetingEntryViewModel: ViewModel() {
     fun setSelectedMember(member: String) {
         _uiState.update {
             it.copy(
-                selectedMember = member
+                selectedMember = member,
+            )
+        }
+    }
+
+    fun setAttendeeMember(member: String) {
+        _uiState.update {
+            it.copy(
+                selectedAttendee = member
             )
         }
     }
     fun onChangeDropDownMenuVisibility(isVisible: Boolean) {
-        if (_uiState.value.showDatePickerDialog != isVisible) {
-            _uiState.update {
-                it.copy(
-                    isDropDownMenuExpanded = isVisible
-                )
-            }
+        _uiState.update {
+            it.copy(
+                selectMemberDropDownExpanded = isVisible
+            )
         }
     }
 
@@ -71,6 +80,16 @@ class MeetingEntryViewModel: ViewModel() {
         _uiState.update {
             it.copy(
                 sliderValue = newSliderValue
+            )
+        }
+    }
+
+    fun appendContribution(contributionData: ContributionData){
+        val tempContributionsContainer: MutableList<ContributionData> = emptyList<ContributionData>()
+        tempContributionsContainer.add(contributionData)
+        _uiState.update {
+            it.copy(
+                contributionsList = tempContributionsContainer
             )
         }
     }

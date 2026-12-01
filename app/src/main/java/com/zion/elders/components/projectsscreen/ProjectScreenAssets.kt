@@ -44,6 +44,7 @@ import com.zion.core.utils.Lib
 import com.zion.elders.components.common.SystemForm
 import com.zion.elders.components.cardColor
 import com.zion.elders.ui.theme.cardTitle
+import com.zion.elders.ui.theme.disabledButtonColor
 import com.zion.elders.ui.theme.experimentalBackground
 import com.zion.elders.ui.theme.progressBarTrackColor
 import com.zion.elders.ui.theme.projectOverviewTrackColor
@@ -163,7 +164,8 @@ fun CreateProjectBottomSheet(
                     .fillMaxWidth()
                     .height(40.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = experimentalBackground
+                    containerColor = experimentalBackground,
+                    disabledContainerColor = disabledButtonColor
                 ),
                 shape = RoundedCornerShape(10.dp),
                 enabled = bottomSheetStateManager.projectTitle.isNotEmpty() && bottomSheetStateManager.projectTarget.toString().isNotEmpty(),

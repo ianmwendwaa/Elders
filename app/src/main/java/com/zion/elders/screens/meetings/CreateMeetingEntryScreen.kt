@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +56,7 @@ import com.zion.elders.components.common.DatePickerComponent
 import com.zion.elders.components.common.SystemForm
 import com.zion.elders.components.backgroundColor
 import com.zion.elders.components.cardColor
+import com.zion.elders.components.common.BackButton
 import com.zion.elders.components.systemFormColor
 import com.zion.elders.navigation.ROUTE_MINUTES_SCREEN
 import com.zion.elders.ui.theme.cardTitle
@@ -63,6 +65,9 @@ import com.zion.elders.ui.theme.moneyTextColor
 import com.zion.elders.viewmodels.meetinglog.ContributionData
 import com.zion.elders.viewmodels.meetinglog.MeetingEntryViewModel
 
+data class AttendeeData(
+    val attendeeName: String
+)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogMeetingDataScreen(
@@ -76,7 +81,9 @@ fun LogMeetingDataScreen(
             contributionsList.sumOf { it.contributionAmt }
         }
     }
+
     val members = Lib.registeredMembersMock()
+    val attendeeList = remember { mutableStateListOf<AttendeeData>() }
 
     Column(
        modifier = Modifier
@@ -85,10 +92,21 @@ fun LogMeetingDataScreen(
            .background(backgroundColor),
        verticalArrangement = Arrangement.spacedBy(3.dp)
    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 40.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BackButton(navController)
+            Text(text = "Meeting Logger", color = Color.Black, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center)
+        }
        // Meeting preliminary data (date, title)
        SystemForm(
            modifier = Modifier
-               .padding(start = 16.dp, end = 16.dp, top = 40.dp)
+               .padding(start = 16.dp, end = 16.dp, top = 20.dp)
                .fillMaxWidth()
        ) {
            Text(text = "Log New Meeting Data", color = cardTitle, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -126,7 +144,9 @@ fun LogMeetingDataScreen(
                )
                Box(modifier = Modifier
                    .matchParentSize()
-                   .clickable(true, onClick = { meetingEntryViewModel.onChangeDateDialogVisibility(true) }))
+                   .clickable(
+                       true,
+                       onClick = { meetingEntryViewModel.onChangeDateDialogVisibility(true) }))
            }
 
            if (viewModelState.showDatePickerDialog) {
@@ -164,22 +184,10 @@ fun LogMeetingDataScreen(
                    imeAction = ImeAction.Done
                )
            )
-       }
-
-       // Append contributions' form
-       SystemForm(
-           modifier = Modifier.padding(start = 16.dp, end = 16.dp)
-       ) {
-           Text(text = "Append Contributions", fontSize = 14.sp, color = cardTitle, fontWeight = FontWeight.SemiBold)
-           Spacer(modifier = Modifier
-               .fillMaxWidth()
-               .height(1.dp)
-               .background(Color.LightGray))
-
-           Text("Select member", fontSize = 13.sp, color = Color.Gray, fontWeight = FontWeight.SemiBold)
-
            Box(
-               modifier = Modifier.fillMaxWidth().height(48.dp)
+               modifier = Modifier
+                   .fillMaxWidth()
+                   .height(48.dp)
            ){
                TextField(
                    value = viewModelState.selectedMember,
@@ -200,16 +208,119 @@ fun LogMeetingDataScreen(
                        fontWeight = FontWeight.SemiBold
                    )
                )
-               Box(modifier = Modifier.matchParentSize()
+               Box(
+                   modifier = Modifier
+                       .matchParentSize()
+                       .clickable(
+                           enabled = true,
+                           onClick = { meetingEntryViewModel.onChangeDropDownMenuVisibility(true) })
+                       .background(Color.Transparent)
+               )
+           }
+           DropdownMenu(
+               expanded = viewModelState.selectAttendeeDropDownExpanded,
+               onDismissRequest = { meetingEntryViewModel.onChangeDropDownMenuVisibility(false) },
+               containerColor = systemFormColor,
+               shape = RoundedCornerShape(12.dp)
+           ) {
+                members.forEachIndexed { index, member ->
+                    DropdownMenuItem(
+                        text = { Text(text = member, fontSize = 13.sp, color = Color.Black) },
+                        onClick = {
+                            meetingEntryViewModel.setAttendeeMember(members[index])
+                            meetingEntryViewModel.onChangeDropDownMenuVisibility(false)
+                        }
+                    )
+                }
+           }
+           Button(
+               colors = ButtonDefaults.buttonColors(
+                   containerColor = experimentalBackground
+               ),
+               modifier = Modifier.fillMaxWidth().height(48.dp),
+               onClick = {}
+           ) {
+               Text(text = "Append attendee", color = Color.White, fontSize = 16.sp)
+           }
+           Row(
+               modifier = Modifier.fillMaxWidth(),
+               horizontalArrangement = Arrangement.SpaceBetween
+           ) {
+               Text(text = "Attendee", color = experimentalBackground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+
+               Row(
+                   horizontalArrangement = Arrangement.SpaceBetween,
+                   verticalAlignment = Alignment.CenterVertically
+               ) {
+                   Text(text = "Count:", color = experimentalBackground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                   Text(text = attendeeList.size.toString(), color = experimentalBackground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+               }
+           }
+           Spacer(
+               modifier = Modifier.fillMaxWidth().height(2.dp).background(Color.DarkGray)
+           )
+
+           if (attendeeList.isEmpty()) {
+               Text(text = "No attendee recorded.", fontStyle = FontStyle.Italic, fontSize = 15.sp, color = Color.Black)
+           } else {
+               attendeeList.forEach { attendee ->
+                   Row(
+                       modifier = Modifier.fillMaxWidth(),
+                       horizontalArrangement = Arrangement.Start,
+                       verticalAlignment = Alignment.CenterVertically
+                   ) {
+                       Text(text = attendee.attendeeName, color = experimentalBackground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                   }
+               }
+           }
+       }
+
+       // Append contributions' form
+       SystemForm(
+           modifier = Modifier.padding(start = 16.dp, end = 16.dp)
+       ) {
+           Text(text = "Append Contributions", fontSize = 14.sp, color = cardTitle, fontWeight = FontWeight.SemiBold)
+           Spacer(modifier = Modifier
+               .fillMaxWidth()
+               .height(1.dp)
+               .background(Color.LightGray))
+
+           Text("Select member", fontSize = 13.sp, color = Color.Gray, fontWeight = FontWeight.SemiBold)
+
+           Box(
+               modifier = Modifier
+                   .fillMaxWidth()
+                   .height(48.dp)
+           ){
+               TextField(
+                   value = viewModelState.selectedMember,
+                   onValueChange = { },
+                   readOnly = true,
+                   enabled = false,
+                   trailingIcon = {
+                       Icon(painterResource(R.drawable.arrow_drop_down), contentDescription = null, tint = Color.Gray)
+                   },
+                   shape = RoundedCornerShape(7.dp),
+                   colors = TextFieldDefaults.colors(
+                       disabledContainerColor = Color.White,
+                   ),
+                   modifier = Modifier.height(48.dp),
+                   textStyle = TextStyle(
+                       color = Color.DarkGray,
+                       fontSize = 14.sp,
+                       fontWeight = FontWeight.SemiBold
+                   )
+               )
+               Box(modifier = Modifier
+                   .matchParentSize()
                    .background(Color.Transparent)
                    .clickable(enabled = true, onClick = {
-                       meetingEntryViewModel.onChangeDropDownMenuVisibility(!viewModelState.isDropDownMenuExpanded)
-                       }
-                   )
+                       meetingEntryViewModel.onChangeDropDownMenuVisibility(true)
+                   })
                )
 
                DropdownMenu(
-                   expanded = viewModelState.isDropDownMenuExpanded,
+                   expanded = viewModelState.selectMemberDropDownExpanded,
                    onDismissRequest = { meetingEntryViewModel.onChangeDateDialogVisibility(false) },
                    containerColor = systemFormColor,
                    shape = RoundedCornerShape(12.dp),
@@ -233,7 +344,7 @@ fun LogMeetingDataScreen(
                verticalAlignment = Alignment.CenterVertically
            ) {
                Text("Contribution", fontSize = 13.sp, color = Color.Gray, fontWeight = FontWeight.SemiBold)
-               Text(text = "Ksh.${viewModelState.sliderValue*100}", fontSize = 13.sp, color = moneyTextColor, fontWeight = FontWeight.SemiBold)
+               Text(text = "Ksh.${viewModelState.sliderValue}", fontSize = 13.sp, color = moneyTextColor, fontWeight = FontWeight.SemiBold)
            }
 
            // @ToDo: Proposal: Should this be swapped with a text field? It's low-key difficult to deal with
@@ -254,6 +365,7 @@ fun LogMeetingDataScreen(
            )
            Button(
                onClick = {
+//                   meetingEntryViewModel.appendContribution(ContributionData(viewModelState.selectedMember, (viewModelState.sliderValue).toInt()))
                    appendContribution(contributionsList, viewModelState.selectedMember, (viewModelState.sliderValue).toInt())
                },
                shape = RoundedCornerShape(8.dp),
@@ -353,7 +465,7 @@ fun LogMeetingDataScreen(
 
 private fun appendContribution(lst: MutableList<ContributionData>, name: String, amt: Int){
     if (name.isEmpty() && amt.toString().isEmpty()) return
-    if (name == "Select a member") return
+    if (name == "Select Member") return
     lst.add(ContributionData(name, amt))
 }
 

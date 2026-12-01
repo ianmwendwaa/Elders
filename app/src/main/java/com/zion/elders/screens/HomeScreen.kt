@@ -117,7 +117,11 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(painter = painterResource(R.drawable.ic_right_button), "quick_reg_mem")
+                Box(modifier = Modifier.size(25.dp).clip(RoundedCornerShape(100.dp)).background(nonMonetaryBoxColor),
+                    contentAlignment = Alignment.Center
+                ){
+                    Icon(painter = painterResource(R.drawable.ic_quick_register), "quick_reg_mem", tint = cardIconTint, modifier = Modifier.size(17.5.dp))
+                }
                 Text(text = "Quick Member Registration", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = cardTitle)
             }
 
