@@ -1,4 +1,4 @@
-// Createed by Mwendwa on 03/11/2026
+// Created by Mwendwa on 03/11/2026
 
 package com.zion.elders.screens
 
@@ -37,35 +37,43 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.zion.elders.components.pillButtonColor
 import com.zion.elders.navigation.ROUTE_HOME_SCREEN
 import com.zion.elders.styles.HeadingText
+import com.zion.elders.ui.theme.experimentalBackground
 
 @Composable
 fun WelcomeScreen(
     navController: NavHostController
 ){
-    var txtEditState by remember { mutableStateOf("") }
+    var memberID by remember { mutableStateOf("") }
     Column(
-        modifier = Modifier.fillMaxSize().background(Color.White),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier.width(100.dp).height(100.dp)
+            modifier = Modifier
+                .width(100.dp)
+                .height(100.dp)
                 .clip(RoundedCornerShape(200.dp))
-                .background(Color(0xFFFFB7CE))
+                .background(experimentalBackground)
 
         )
+
         Spacer(modifier = Modifier.height(10.dp))
-        HeadingText("Welcome! What is your name?")
+        HeadingText("Welcome!")
 
         TextField(
-            value = txtEditState,
+            value = memberID,
             onValueChange = {
-                txtEditState = it
+                memberID = it
             },
             placeholder = {
-                Text(text = "Enter your name", color = Color.LightGray, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text(text = "Enter your member ID", color = Color.LightGray, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             },
             textStyle = TextStyle(
                 color = Color.Black,
@@ -74,7 +82,7 @@ fun WelcomeScreen(
                 fontStyle = FontStyle.Normal
             ),
             modifier = Modifier.padding(16.dp),
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(7.dp),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             keyboardActions = KeyboardActions(onDone = {
                 // Login
@@ -90,9 +98,12 @@ fun WelcomeScreen(
         )
         Spacer(modifier = Modifier.height(5.dp))
         Button(onClick = { navController.navigate(ROUTE_HOME_SCREEN) },
-            modifier = Modifier.width(120.dp).height(50.dp),
+            modifier = Modifier
+                .width(120.dp)
+                .height(50.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFFFB7CE),
+                containerColor = pillButtonColor,
+//                containerColor = Color(0xFFFFB7CE),
                 contentColor = Color.White
             ),
             shape = RoundedCornerShape(13.dp)
@@ -102,8 +113,11 @@ fun WelcomeScreen(
     }
 }
 
+private fun logIn(id: String) {
+    // Launch log in
+}
 @Preview
 @Composable
 fun WelcomeScreenPreview(){
-//    WelcomeScreen()
+    WelcomeScreen(rememberNavController())
 }

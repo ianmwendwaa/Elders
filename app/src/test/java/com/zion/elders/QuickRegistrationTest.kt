@@ -48,7 +48,7 @@ class QuickRegistrationTest {
                 contentType(ContentType.Application.Json)
                 setBody(mockPayload)
             }
-            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals(HttpStatusCode.Created, response.status)
             println("Mirage response: ${response.bodyAsText()}")
         }
     }

@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import com.zion.core.dto.Member
 import com.zion.core.local_database.AppDatabase
 import com.zion.core.utils.Lib
+import com.zion.core.zion_servers.MemberServiceAPI
+import com.zion.core.zion_servers.RegistrationMemberData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +29,8 @@ class QuickRegistrationViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(MemberRegistrationFormState())
     val uiState: StateFlow<MemberRegistrationFormState> = _uiState.asStateFlow()
 
-//    val api = API()
+    private val memberServiceApi = MemberServiceAPI()
+
     fun onFullNameChanged(newText: String){
         _uiState.update { currentState ->
             currentState.copy(
@@ -50,8 +53,25 @@ class QuickRegistrationViewModel: ViewModel() {
         }
     }
 
-    fun onRegisterMember(context: Context){
-        val db = AppDatabase.getDatabase(context)
+    fun pushRegistrationData(){
+        val (nameInput, telInput) = _uiState.value
+        val generatedMemberNumber = Lib.generateMemberNumber(nameInput, telInput)
+        viewModelScope.launch {
+            try {
+                memberServiceApi.registerMemberToZS(
+                    RegistrationMemberData(
+                        registrationName = nameInput,
+                        registrationTelephoneNumber = telInput,
+                        registrationMemberNumber = generatedMemberNumber
+                    )
+                )
+            }catch (e: Exception) {
+                Log.e("SERVER_ERR", "${e.message}")
+            }
+        }
+    }
+    fun localMemberRegistration(context: Context){
+        val db = AppDatabase.getDatabaseInstance(context)
         val transactionsDao = db.memberDAO()
 
         val (memberName, memberPhoneNumber) = _uiState.value

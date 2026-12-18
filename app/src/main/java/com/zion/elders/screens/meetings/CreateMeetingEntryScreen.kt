@@ -68,6 +68,7 @@ import com.zion.elders.viewmodels.meetinglog.MeetingEntryViewModel
 data class AttendeeData(
     val attendeeName: String
 )
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogMeetingDataScreen(
@@ -75,13 +76,13 @@ fun LogMeetingDataScreen(
     meetingEntryViewModel: MeetingEntryViewModel = viewModel()
 ){
     val viewModelState by meetingEntryViewModel.uiState.collectAsStateWithLifecycle()
-    val contributionsList = remember { mutableStateListOf<ContributionData>() }
+//    val contributionsList = remember { mutableStateListOf<ContributionData>() }
+    val contributionsList = viewModelState.contributionsList
     val totalContribution by remember {
         derivedStateOf {
             contributionsList.sumOf { it.contributionAmt }
         }
     }
-
     val members = Lib.registeredMembersMock()
     val attendeeList = remember { mutableStateListOf<AttendeeData>() }
 
@@ -184,6 +185,7 @@ fun LogMeetingDataScreen(
                    imeAction = ImeAction.Done
                )
            )
+           Text(text = "Select member attendee", fontSize = 13.sp, color = Color.Gray, fontWeight = FontWeight.SemiBold)
            Box(
                modifier = Modifier
                    .fillMaxWidth()
@@ -237,31 +239,33 @@ fun LogMeetingDataScreen(
                colors = ButtonDefaults.buttonColors(
                    containerColor = experimentalBackground
                ),
-               modifier = Modifier.fillMaxWidth().height(48.dp),
-               onClick = {}
+               shape = RoundedCornerShape(7.dp),
+               onClick = {
+                   appendAttendee(attendeeList, viewModelState.selectedMember)
+               }
            ) {
-               Text(text = "Append attendee", color = Color.White, fontSize = 16.sp)
+               Text(text = "Append attendee", color = Color.White, fontSize = 14.sp)
            }
            Row(
                modifier = Modifier.fillMaxWidth(),
                horizontalArrangement = Arrangement.SpaceBetween
            ) {
-               Text(text = "Attendee", color = experimentalBackground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+               Text(text = "Attendee", color = experimentalBackground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 
                Row(
                    horizontalArrangement = Arrangement.SpaceBetween,
                    verticalAlignment = Alignment.CenterVertically
                ) {
-                   Text(text = "Count:", color = experimentalBackground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                   Text(text = attendeeList.size.toString(), color = experimentalBackground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                   Text(text = "Count:", color = experimentalBackground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                   Text(text = attendeeList.size.toString(), color = experimentalBackground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                }
            }
            Spacer(
-               modifier = Modifier.fillMaxWidth().height(2.dp).background(Color.DarkGray)
+               modifier = Modifier.fillMaxWidth().height(1.dp).background(Color.LightGray)
            )
 
            if (attendeeList.isEmpty()) {
-               Text(text = "No attendee recorded.", fontStyle = FontStyle.Italic, fontSize = 15.sp, color = Color.Black)
+               Text(text = "No attendee recorded.", fontStyle = FontStyle.Italic, fontSize = 14.sp, color = Color.Gray)
            } else {
                attendeeList.forEach { attendee ->
                    Row(
@@ -365,8 +369,8 @@ fun LogMeetingDataScreen(
            )
            Button(
                onClick = {
-//                   meetingEntryViewModel.appendContribution(ContributionData(viewModelState.selectedMember, (viewModelState.sliderValue).toInt()))
-                   appendContribution(contributionsList, viewModelState.selectedMember, (viewModelState.sliderValue).toInt())
+                   meetingEntryViewModel.appendContribution(ContributionData(viewModelState.selectedMember, (viewModelState.sliderValue).toInt()))
+//                   appendContribution(contributionsList, viewModelState.selectedMember, (viewModelState.sliderValue).toInt())
                },
                shape = RoundedCornerShape(8.dp),
                colors = ButtonDefaults.buttonColors(
@@ -449,7 +453,18 @@ fun LogMeetingDataScreen(
            }
        }
        Button(
-           onClick = {},
+           onClick = {
+//               meetingEntryViewModel.saveMeetingEntry(
+//                   Meeting(
+//                       meetingDate = viewModelState.datePicked.toString(),
+//                       meetingTitle = viewModelState.minutesTitle,
+//                       meetingAttendees = attendeeList,
+//                       contributionData = contributionsList,
+//                       minutesData =
+//                   ),
+//                   context = context
+//               )
+           },
            shape = RoundedCornerShape(8.dp),
            colors = ButtonDefaults.buttonColors(
                containerColor = experimentalBackground
@@ -463,12 +478,15 @@ fun LogMeetingDataScreen(
    }
 }
 
-private fun appendContribution(lst: MutableList<ContributionData>, name: String, amt: Int){
+private fun appendContribution(contributionList: MutableList<ContributionData>, name: String, amt: Int){
     if (name.isEmpty() && amt.toString().isEmpty()) return
     if (name == "Select Member") return
-    lst.add(ContributionData(name, amt))
+    contributionList.add(ContributionData(name, amt))
 }
 
+private fun appendAttendee(attendeeList: MutableList<AttendeeData>, name: String){
+    attendeeList.add(AttendeeData(name))
+}
 @Composable
 fun ContributionsListItem(
     contributorsName: String,

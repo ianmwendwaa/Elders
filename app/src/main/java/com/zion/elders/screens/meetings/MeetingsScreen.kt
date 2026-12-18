@@ -20,13 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.zion.elders.components.home.MeetingDataCard
-import com.zion.elders.models.MeetingContributionsBreakdown
-import com.zion.elders.models.MeetingData
 import com.zion.elders.navigation.ROUTE_CREATE_MEETING_ENTRY
 import com.zion.elders.ui.theme.experimentalBackground
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun MeetingsScreen(navController: NavHostController) {
@@ -34,27 +29,6 @@ fun MeetingsScreen(navController: NavHostController) {
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        val meetingList = listOf(
-            MeetingData("First meeting",
-                LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                500,
-                listOf(
-                    MeetingContributionsBreakdown("Ian Mwendwa", 50),
-                    MeetingContributionsBreakdown("Victor Nzomo", 50),
-                    MeetingContributionsBreakdown("Ian Mwendwa", 50)
-                ),
-                "Contribution of Ksh.1500 by each member towards purchasing a keyboard."),
-            MeetingData("Second meeting",
-                LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                500,
-                listOf(
-                    MeetingContributionsBreakdown("Ian Mwendwa", 50),
-                    MeetingContributionsBreakdown("Victor Nzomo", 50),
-                    MeetingContributionsBreakdown("Ian Mwendwa", 50)
-                ),
-                "Contribution of Ksh.1500 by each member towards purchasing a keyboard.")
-        )
-
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -73,9 +47,6 @@ fun MeetingsScreen(navController: NavHostController) {
             ) {
                 Text(text = "New Entry", fontSize = 14.sp, color = Color.White)
             }
-        }
-        meetingList.forEach { data ->
-            MeetingDataCard(data)
         }
     }
 }

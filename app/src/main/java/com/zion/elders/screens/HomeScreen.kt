@@ -1,6 +1,5 @@
 package com.zion.elders.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -187,7 +186,8 @@ fun HomeScreen(
             )
 
             Button(onClick = {
-                registrationViewModel.onRegisterMember(context)
+//                registrationViewModel.localMemberRegistration(context)
+                registrationViewModel.pushRegistrationData()
             },
                 modifier = Modifier.width(100.dp).height(45.dp).align(Alignment.End),
                 shape = RoundedCornerShape(10.dp),

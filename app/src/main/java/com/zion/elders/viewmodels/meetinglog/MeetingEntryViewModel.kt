@@ -1,10 +1,18 @@
 package com.zion.elders.viewmodels.meetinglog
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.zion.core.dto.Meeting
+import com.zion.core.local_database.AppDatabase
+import com.zion.core.ui_models.MemberData
+import com.zion.core.ui_models.MinutesData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.Collections.emptyList
 
 data class ContributionData(
@@ -91,6 +99,16 @@ class MeetingEntryViewModel: ViewModel() {
             it.copy(
                 contributionsList = tempContributionsContainer
             )
+        }
+    }
+
+    fun saveMeetingEntry(meetingData: Meeting, context: Context){
+        try {
+            viewModelScope.launch {
+                AppDatabase.getDatabaseInstance(context).meetingsDAO().createMeetingEntry(meetingData)
+            }
+        } catch (e: Exception) {
+            e.message?.let { Log.e("MEETING_ENTRY_ERR", it) }
         }
     }
 }

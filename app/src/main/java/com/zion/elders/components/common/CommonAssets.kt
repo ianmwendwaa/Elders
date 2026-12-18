@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,6 +38,7 @@ import com.zion.elders.R
 import com.zion.elders.components.nonMonetaryBoxColor
 import com.zion.elders.components.systemFormColor
 import com.zion.elders.models.AppTab
+import com.zion.elders.ui.theme.experimentalBackground
 
 @Composable
 fun BackButton(
@@ -169,5 +172,46 @@ fun DatePickerComponent(
         }
     ) {
         DatePicker(state = datePickerState)
+    }
+}
+
+@Composable
+fun BoxLabel(
+    boxLabel: String,
+    backgroundColor: Color = experimentalBackground
+){
+    Box(modifier = Modifier.background(backgroundColor, RoundedCornerShape(13.dp)),
+        contentAlignment = Alignment.Center
+    ){
+        Text(text = boxLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+    }
+}
+
+@Composable
+fun ImageButton(
+    modifier: Modifier = Modifier,
+    buttonLabel: String,
+    onClicked: () -> Unit,
+    backgroundColor: Color = experimentalBackground
+){
+    Box(
+        modifier = modifier.background(backgroundColor, RoundedCornerShape(15.dp))
+            .clickable(true, onClick = onClicked)
+    ){
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text(text = buttonLabel, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Color.White)
+            Icon(painter = painterResource(R.drawable.ic_right_button), contentDescription = "see_more", tint = Color.Black)
+        }
+    }
+}
+
+@Composable
+fun UtilityButton(
+    iconResourceID: Int,
+    onClicked: () -> Unit
+){
+    // Blueprint for utility stubs
+    Box(modifier = Modifier.size(75.dp).background(Color(0xFFF4F4F4)).clickable(true, onClick = onClicked)){
+        Icon(painter = painterResource(iconResourceID), contentDescription = null, tint = Color.Black)
     }
 }

@@ -31,7 +31,7 @@ class ProjectsViewModel: ViewModel() {
     val projectCreationState = _projectCreationState.asStateFlow()
 
     fun getActiveProjects(context: Context) {
-        val pDao = AppDatabase.getDatabase(context).projectsDAO()
+        val pDao = AppDatabase.getDatabaseInstance(context).projectsDAO()
         viewModelScope.launch {
             val registeredProjects = pDao.getAllProjects()
             _projectsUiState.update {
@@ -44,7 +44,7 @@ class ProjectsViewModel: ViewModel() {
 
     fun calculateGrossContributions(context: Context){
         viewModelScope.launch {
-            val pDao = AppDatabase.getDatabase(context).projectsDAO()
+            val pDao = AppDatabase.getDatabaseInstance(context).projectsDAO()
             val registeredProjects = pDao.getAllProjects()
             var sum = 0
             registeredProjects.forEach { project ->
@@ -86,7 +86,7 @@ class ProjectsViewModel: ViewModel() {
     }
     fun createProject(context: Context, title: String, target: Int){
         viewModelScope.launch {
-            val projectsDao = AppDatabase.getDatabase(context).projectsDAO()
+            val projectsDao = AppDatabase.getDatabaseInstance(context).projectsDAO()
 
             projectsDao.createProject(
                 Project(
