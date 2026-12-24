@@ -11,11 +11,12 @@ import java.util.Locale
 
 @Entity("zion_elders_table")
 data class Member(
-    @PrimaryKey val memberId: Int = 0,
+    @PrimaryKey(autoGenerate = true, algorithm = PrimaryKey.Algorithm.AUTOINCREMENT) val memberId: Int = 0,
     val memberName: String,
     val memberTelephone: String,
     val generatedMemberNumber: String
 )
+
 
 @Entity("weekly_meeting_data")
 data class Meeting(

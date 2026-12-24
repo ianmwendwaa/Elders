@@ -17,11 +17,6 @@ kotlin {
 android {
     namespace = "com.zion.core"
     compileSdk = 37
-    buildTypes {
-        debug {
-            buildConfigField("String", "BASE_URL", "http://192.168.8.104:8080/")
-        }
-    }
 }
 dependencies {
     implementation(libs.androidx.room.common.jvm)

@@ -192,6 +192,7 @@ fun ImageButton(
     modifier: Modifier = Modifier,
     buttonLabel: String,
     onClicked: () -> Unit,
+    imgRes: Int,
     backgroundColor: Color = experimentalBackground
 ){
     Box(
@@ -199,8 +200,8 @@ fun ImageButton(
             .clickable(true, onClick = onClicked)
     ){
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(painter = painterResource(imgRes), contentDescription = "see_more", tint = Color.Black)
             Text(text = buttonLabel, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Color.White)
-            Icon(painter = painterResource(R.drawable.ic_right_button), contentDescription = "see_more", tint = Color.Black)
         }
     }
 }

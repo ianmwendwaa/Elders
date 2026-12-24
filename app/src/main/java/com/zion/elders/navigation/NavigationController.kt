@@ -11,6 +11,7 @@ import com.zion.elders.screens.HomeScreen
 import com.zion.elders.screens.meetings.LogMeetingDataScreen
 import com.zion.elders.screens.MainScreen
 import com.zion.elders.screens.WelcomeScreen
+import com.zion.elders.screens.members.ViewMembersScreen
 import com.zion.elders.screens.minutes.MinutesScreen
 
 @Composable
@@ -51,7 +52,7 @@ fun NavigationController(navController: NavHostController){
 //            AddNewMembersScreen(navController = navController)
         }
         composable(ROUTE_VIEW_MEMBERS){
-//            ViewMembersScreen()
+            ViewMembersScreen()
         }
         composable(ROUTE_CREATE_MEETING_ENTRY) {
             LogMeetingDataScreen(navController = navController)

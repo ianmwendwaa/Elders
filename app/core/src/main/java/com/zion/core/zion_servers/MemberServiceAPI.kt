@@ -1,7 +1,12 @@
-// Created on 18/12/2026. API middleman for member related services (CRUD of member data)
+// Created on 18/12/2026.
+
+// Middleman for contacting Zion Servers. It's really as succinct as it sounds
+//
+//
 package com.zion.core.zion_servers
 
 import android.util.Log
+import com.zion.core.BASE_DEV_URL
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -12,6 +17,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
 
 class MemberServiceAPI {
     private val client = HttpClient(CIO){
@@ -20,8 +26,13 @@ class MemberServiceAPI {
         }
     }
 
+    private val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+    }
+
     suspend fun registerMemberToZS(registrationMemberData: RegistrationMemberData){
-        val response = client.post("http://192.168.8.104:8080/zion_elders"){
+        val response = client.post("${BASE_DEV_URL}/zion_elders"){
             contentType(ContentType.Application.Json)
             setBody(registrationMemberData)
         }
@@ -29,6 +40,7 @@ class MemberServiceAPI {
         Log.w("SERVER_RESP", response.bodyAsText())
     }
     suspend fun getMembersFromServer(): List<RegistrationMemberData> {
-        val response = client.get("http://")
+        val response = client.get("${BASE_DEV_URL}/all_members")
+        return json.decodeFromString<List<RegistrationMemberData>>(response.bodyAsText())
     }
 }

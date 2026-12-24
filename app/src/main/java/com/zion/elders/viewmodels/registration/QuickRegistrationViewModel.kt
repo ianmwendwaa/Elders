@@ -7,8 +7,11 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zion.core.CommonEntities
 import com.zion.core.dto.Member
 import com.zion.core.local_database.AppDatabase
+import com.zion.core.network.NetworkManager
+import com.zion.core.repository.MembersRepository
 import com.zion.core.utils.Lib
 import com.zion.core.zion_servers.MemberServiceAPI
 import com.zion.core.zion_servers.RegistrationMemberData
@@ -29,7 +32,6 @@ class QuickRegistrationViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(MemberRegistrationFormState())
     val uiState: StateFlow<MemberRegistrationFormState> = _uiState.asStateFlow()
 
-    private val memberServiceApi = MemberServiceAPI()
 
     fun onFullNameChanged(newText: String){
         _uiState.update { currentState ->
@@ -53,49 +55,22 @@ class QuickRegistrationViewModel: ViewModel() {
         }
     }
 
-    fun pushRegistrationData(){
+    fun pushRegistrationData(context: Context){
+        val membersRepository = CommonEntities(context).getMembersRepository()
         val (nameInput, telInput) = _uiState.value
         val generatedMemberNumber = Lib.generateMemberNumber(nameInput, telInput)
         viewModelScope.launch {
             try {
-                memberServiceApi.registerMemberToZS(
+                membersRepository.registerMember(
                     RegistrationMemberData(
                         registrationName = nameInput,
                         registrationTelephoneNumber = telInput,
                         registrationMemberNumber = generatedMemberNumber
                     )
                 )
-            }catch (e: Exception) {
-                Log.e("SERVER_ERR", "${e.message}")
+            } catch (e: Exception) {
+                Log.e("QUICK_REG_ERR", "${e.message}")
             }
         }
-    }
-    fun localMemberRegistration(context: Context){
-        val db = AppDatabase.getDatabaseInstance(context)
-        val transactionsDao = db.memberDAO()
-
-        val (memberName, memberPhoneNumber) = _uiState.value
-        val generatedMemberNumber = Lib.generateMemberNumber(memberName, memberPhoneNumber)
-        if (memberName.isEmpty() || memberPhoneNumber.isEmpty()){
-            _uiState.update { it.copy(errorMessage = "Please provide all inputs", memberDataSubmitted = false) }
-        } else {
-            _uiState.update { it.copy(errorMessage = null, memberDataSubmitted = true) }
-        }
-
-        if (_uiState.value.memberDataSubmitted) {
-            Toast.makeText(context, "Generated member number: ${Lib.generateMemberNumber(memberName, memberPhoneNumber)}",
-                Toast.LENGTH_SHORT).show()
-            viewModelScope.launch {
-                transactionsDao.registerMember(
-                    Member(
-                        memberName = memberName,
-                        memberTelephone = memberPhoneNumber,
-                        generatedMemberNumber = generatedMemberNumber
-                    )
-                )
-                Log.w("MEMBER_REGISTRATION", "Member $memberName has been registered successfully!")
-            }
-        }
-
     }
 }

@@ -1,8 +1,6 @@
 package com.zion.core.local_database
 
 import android.content.Context
-import androidx.room.TypeConverters
-import androidx.room3.ColumnTypeConverter
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.Room
@@ -19,7 +17,7 @@ import com.zion.core.dto.TypeConverter
 
 @Database(entities = [Member::class, Meeting::class, Project::class], version = 1, autoMigrations = [], exportSchema = false)
 @ColumnTypeConverters(TypeConverter::class)
-abstract class AppDatabase: RoomDatabase() {
+abstract class AppDatabase : RoomDatabase() {
     abstract fun memberDAO(): MemberDAO
     abstract fun projectsDAO(): ProjectsDAO
     abstract fun meetingsDAO(): MeetingsDAO

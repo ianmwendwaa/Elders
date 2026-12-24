@@ -30,7 +30,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,31 +42,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.zion.core.utils.Lib
 import com.zion.elders.R
-import com.zion.elders.components.common.DatePickerComponent
-import com.zion.elders.components.common.SystemForm
 import com.zion.elders.components.backgroundColor
 import com.zion.elders.components.cardColor
 import com.zion.elders.components.common.BackButton
+import com.zion.elders.components.common.DatePickerComponent
+import com.zion.elders.components.common.SystemForm
 import com.zion.elders.components.systemFormColor
 import com.zion.elders.navigation.ROUTE_MINUTES_SCREEN
 import com.zion.elders.ui.theme.cardTitle
 import com.zion.elders.ui.theme.experimentalBackground
 import com.zion.elders.ui.theme.moneyTextColor
+import com.zion.elders.viewmodels.meetinglog.AttendeeData
 import com.zion.elders.viewmodels.meetinglog.ContributionData
 import com.zion.elders.viewmodels.meetinglog.MeetingEntryViewModel
-
-data class AttendeeData(
-    val attendeeName: String
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +70,6 @@ fun LogMeetingDataScreen(
     meetingEntryViewModel: MeetingEntryViewModel = viewModel()
 ){
     val viewModelState by meetingEntryViewModel.uiState.collectAsStateWithLifecycle()
-//    val contributionsList = remember { mutableStateListOf<ContributionData>() }
     val contributionsList = viewModelState.contributionsList
     val totalContribution by remember {
         derivedStateOf {
@@ -84,8 +77,9 @@ fun LogMeetingDataScreen(
         }
     }
     val members = Lib.registeredMembersMock()
-    val attendeeList = remember { mutableStateListOf<AttendeeData>() }
+    val attendeeList = viewModelState.attendeeList
 
+    // ToDo: This codebase is a mess!
     Column(
        modifier = Modifier
            .fillMaxSize()
@@ -192,7 +186,7 @@ fun LogMeetingDataScreen(
                    .height(48.dp)
            ){
                TextField(
-                   value = viewModelState.selectedMember,
+                   value = viewModelState.selectedAttendee,
                    onValueChange = { },
                    readOnly = true,
                    enabled = false,
@@ -241,7 +235,7 @@ fun LogMeetingDataScreen(
                ),
                shape = RoundedCornerShape(7.dp),
                onClick = {
-                   appendAttendee(attendeeList, viewModelState.selectedMember)
+                   meetingEntryViewModel.appendAttendee(AttendeeData(viewModelState.selectedMember))
                }
            ) {
                Text(text = "Append attendee", color = Color.White, fontSize = 14.sp)
@@ -370,7 +364,6 @@ fun LogMeetingDataScreen(
            Button(
                onClick = {
                    meetingEntryViewModel.appendContribution(ContributionData(viewModelState.selectedMember, (viewModelState.sliderValue).toInt()))
-//                   appendContribution(contributionsList, viewModelState.selectedMember, (viewModelState.sliderValue).toInt())
                },
                shape = RoundedCornerShape(8.dp),
                colors = ButtonDefaults.buttonColors(
@@ -478,15 +471,6 @@ fun LogMeetingDataScreen(
    }
 }
 
-private fun appendContribution(contributionList: MutableList<ContributionData>, name: String, amt: Int){
-    if (name.isEmpty() && amt.toString().isEmpty()) return
-    if (name == "Select Member") return
-    contributionList.add(ContributionData(name, amt))
-}
-
-private fun appendAttendee(attendeeList: MutableList<AttendeeData>, name: String){
-    attendeeList.add(AttendeeData(name))
-}
 @Composable
 fun ContributionsListItem(
     contributorsName: String,
@@ -500,10 +484,4 @@ fun ContributionsListItem(
         Text(contributorsName, fontWeight = FontWeight.SemiBold, color = Color.Gray)
         Text(text = "Ksh.$contributionAmt", fontWeight = FontWeight.SemiBold, color = Color(0xFF50C878))
     }
-}
-
-@Preview
-@Composable
-fun CreateMeetingPreview(){
-    LogMeetingDataScreen(rememberNavController())
 }

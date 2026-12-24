@@ -1,6 +1,7 @@
 package com.zion.elders.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,10 +45,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import com.zion.elders.R
-import com.zion.elders.components.home.OverviewDataCard
+import com.zion.elders.components.common.BoxLabel
 import com.zion.elders.components.common.SystemForm
+import com.zion.elders.components.home.OverviewDataCard
 import com.zion.elders.components.nonMonetaryBoxColor
 import com.zion.elders.ui.theme.cardIconTint
 import com.zion.elders.ui.theme.cardTitle
@@ -58,9 +60,9 @@ import com.zion.elders.viewmodels.registration.QuickRegistrationViewModel
 
 @Composable
 fun HomeScreen(
-    navController: NavController,
     registrationViewModel: QuickRegistrationViewModel = viewModel(),
     overviewDataViewModel: HomeScreenViewModel = viewModel(),
+    navController: NavHostController,
     onErrorOccurred: (String) -> Unit
 ){
     val overviewDataState by overviewDataViewModel.uiState.collectAsStateWithLifecycle()
@@ -186,8 +188,12 @@ fun HomeScreen(
             )
 
             Button(onClick = {
-//                registrationViewModel.localMemberRegistration(context)
-                registrationViewModel.pushRegistrationData()
+                // From sloppy network auth code to a single line of code. Bwana asifiwee! He is indeed
+                // walking with me.
+                registrationViewModel.pushRegistrationData(context)
+
+                // ToDo: This works but I feel it's a sloppy approach. I'm really open to a better approach
+                overviewDataViewModel.getAllMembers(context)
             },
                 modifier = Modifier.width(100.dp).height(45.dp).align(Alignment.End),
                 shape = RoundedCornerShape(10.dp),
@@ -206,13 +212,13 @@ fun HomeScreen(
             start = 16.dp, end = 16.dp, bottom = 1.dp, top = 10.dp
         ), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(text = "View members", color = cardTitle, fontWeight = FontWeight.SemiBold)
-            Text(text = "See all", color = experimentalBackground, fontSize = 13.5.sp)
+            Text(text = "See all", color = experimentalBackground, fontSize = 13.5.sp, modifier = Modifier.clickable(true, onClick = navController.navigate()))
         }
         members.take(3).forEach { member ->
             MemberDataCard(
-                member.memberName,
-                member.memberTelephone,
-                member.generatedMemberNumber
+                member.registrationName,
+                member.registrationTelephoneNumber,
+                member.registrationMemberNumber
             )
         }
     }

@@ -6,8 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zion.core.dto.Meeting
 import com.zion.core.local_database.AppDatabase
-import com.zion.core.ui_models.MemberData
-import com.zion.core.ui_models.MinutesData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,12 +17,16 @@ data class ContributionData(
     val contributorsName: String,
     val contributionAmt: Int
 )
+data class AttendeeData(
+    val attendeeName: String
+)
 data class MeetingDataEntry(
     val showDatePickerDialog: Boolean = false, // Visibility state of the date picker
     val datePicked: Long ?= null, // Date picked variable from the date picker dialog
     val minutesTitle: String = "", // Title of the minutes
     val sliderValue: Float = 50.0f, // Contribution's slider value (initial value is 50)
-    val contributionsList: MutableList<ContributionData> = emptyList(), // To populate the list of contributions
+    val contributionsList: List<ContributionData> = emptyList(), // To populate the list of contributions
+    val attendeeList: List<AttendeeData> = emptyList(),
     val totalContributions: Int = 0, // Summation of the day's contribution
     val selectedAttendee: String = "Select attendee",
     val selectedMember: String = "Select Member", // Default value of the contributor selected
@@ -93,11 +95,17 @@ class MeetingEntryViewModel: ViewModel() {
     }
 
     fun appendContribution(contributionData: ContributionData){
-        val tempContributionsContainer: MutableList<ContributionData> = emptyList<ContributionData>()
-        tempContributionsContainer.add(contributionData)
         _uiState.update {
             it.copy(
-                contributionsList = tempContributionsContainer
+                contributionsList = it.contributionsList + contributionData
+            )
+        }
+    }
+
+    fun appendAttendee(attendeeData: AttendeeData) {
+        _uiState.update {
+            it.copy(
+                attendeeList = it.attendeeList + attendeeData
             )
         }
     }
