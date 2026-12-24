@@ -13,8 +13,8 @@ object Lib {
         // Supposing I have name Ian Mwendwa, phone number 0791930433
         // Generate a unique member number like: ELDR-IANM-0433
 
-        // Split the name into first name and second name. Now, this will break if no space is provided
-        // which is why it HAS to be provided with that space
+        // Split the name into first name and second name. Now, this will break if no space is provided.
+        // ToDo: God, remind me to review this concern.
         if (!memberName.contains(" ")){
             // Safely return a message string in the meantime
             return "{Error!}"
@@ -35,7 +35,7 @@ object Lib {
             }
             return "ELDR-$firstNameSubstr$secondNameSubstr-${trailingNumbers.joinToString("")}"
         }
-        // Obtain the trailing last 4 phone number digits.
+        // Obtain the trailing phone number digits.
         val trailingPhoneNumberDigits = memberPhoneNumber.takeLast(4)
         return "ELDR-$firstNameSubstr$secondNameSubstr-$trailingPhoneNumberDigits"
     }
@@ -57,9 +57,21 @@ object Lib {
         // Hardcoded list in the meantime. In the future, this will be obtained from the database
         val registeredMembers = listOf(
             "Wycliffe", "Victor", "Jeff", "Oscar", "Alex", "Juma", "Amos",
-            "Solomon", "Geoffrey Mwangi", "Ian", "Munyoki", "Jackson", "Evans",
+            "Solomon", "Geoffrey Mwangi", "Ian", "Jackson", "Evans",
             "Paul"
         )
         return registeredMembers
+    }
+
+    fun String.capitalize(): String =
+        replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+
+
+    // Takes in the member's full name, and returns a concatenation of the first characters of each name
+    fun splitName(fullName: String): String {
+        val (mFirstName, mLastName) = fullName.split(" ")
+        val firstChar = mFirstName.substring(0, 1).capitalize()
+        val lastChar = mLastName.substring(0, 1).capitalize()
+        return firstChar + lastChar
     }
 }

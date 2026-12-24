@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
                 Toast.makeText(this@MainActivity, "Successfully initialized a connection with Zion Servers!", Toast.LENGTH_LONG).show()
             }
         }
+
         setContent {
             EldersTheme {
                 val navHostController = rememberNavController()

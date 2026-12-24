@@ -51,6 +51,7 @@ import com.zion.elders.components.common.BoxLabel
 import com.zion.elders.components.common.SystemForm
 import com.zion.elders.components.home.OverviewDataCard
 import com.zion.elders.components.nonMonetaryBoxColor
+import com.zion.elders.navigation.ROUTE_VIEW_MEMBERS
 import com.zion.elders.ui.theme.cardIconTint
 import com.zion.elders.ui.theme.cardTitle
 import com.zion.elders.ui.theme.disabledButtonColor
@@ -212,7 +213,11 @@ fun HomeScreen(
             start = 16.dp, end = 16.dp, bottom = 1.dp, top = 10.dp
         ), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(text = "View members", color = cardTitle, fontWeight = FontWeight.SemiBold)
-            Text(text = "See all", color = experimentalBackground, fontSize = 13.5.sp, modifier = Modifier.clickable(true, onClick = navController.navigate()))
+            Text(text = "See all", color = experimentalBackground, fontSize = 13.5.sp, modifier = Modifier.clickable(true, onClick = {
+                navController.navigate(
+                    ROUTE_VIEW_MEMBERS
+                )
+            }))
         }
         members.take(3).forEach { member ->
             MemberDataCard(

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -197,11 +198,13 @@ fun ImageButton(
 ){
     Box(
         modifier = modifier.background(backgroundColor, RoundedCornerShape(15.dp))
-            .clickable(true, onClick = onClicked)
+            .clickable(true, onClick = onClicked),
+        contentAlignment = Alignment.Center
     ){
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(painter = painterResource(imgRes), contentDescription = "see_more", tint = Color.Black)
-            Text(text = buttonLabel, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Color.White)
+            Icon(painter = painterResource(imgRes), contentDescription = "see_more", tint = Color.Black,
+                modifier = Modifier.size(12.5.dp).padding(end = 3.dp))
+            Text(text = buttonLabel, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
         }
     }
 }
@@ -209,10 +212,14 @@ fun ImageButton(
 @Composable
 fun UtilityButton(
     iconResourceID: Int,
+    iconTint: Color = Color.Black,
     onClicked: () -> Unit
 ){
     // Blueprint for utility stubs
-    Box(modifier = Modifier.size(75.dp).background(Color(0xFFF4F4F4)).clickable(true, onClick = onClicked)){
-        Icon(painter = painterResource(iconResourceID), contentDescription = null, tint = Color.Black)
+    Box(modifier = Modifier.size(30.dp).clip(CircleShape).background(Color(0xFFF4F4F4)).clickable(true, onClick = onClicked),
+        contentAlignment = Alignment.Center
+    ){
+        Icon(painter = painterResource(iconResourceID), contentDescription = null, tint = iconTint,
+            modifier = Modifier.size(17.dp))
     }
 }

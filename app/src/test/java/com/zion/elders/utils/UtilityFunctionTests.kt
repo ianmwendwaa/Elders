@@ -1,7 +1,9 @@
 package com.zion.elders.utils
 
+import androidx.compose.ui.text.capitalize
 import junit.framework.TestCase.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class UtilityFunctionTests {
     @Test
@@ -26,5 +28,16 @@ class UtilityFunctionTests {
         val formattedTarget = "%,d".format(target.toInt())
         println(formattedTarget)
         assertEquals("1,000", formattedTarget)
+    }
+
+    fun String.capitalize(): String =
+        replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+    @Test
+    fun split_name(){
+        val mockName = "Ian Mwendwa"
+        val (firstName, lastName) = mockName.split(" ")
+        val firstChar = firstName.substring(0, 1).capitalize()
+        val lastChar = lastName.substring(0, 1).capitalize()
+        assertEquals("IM", firstChar + lastChar)
     }
 }

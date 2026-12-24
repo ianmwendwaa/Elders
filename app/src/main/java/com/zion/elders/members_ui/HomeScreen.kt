@@ -163,7 +163,7 @@ fun MinutesFeedComponent(
             }
 
             // See more button
-            ImageButton(Modifier.align(Alignment.End),"See more", onClicked = {})
+            ImageButton(Modifier.align(Alignment.End),"See more", onClicked = {}, imgRes = com.zion.elders.R.drawable.ic_right_button)
         }
     }
 }
